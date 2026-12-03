@@ -1,0 +1,1818 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python OOP · Ruta Interactiva</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07050e; --panel:rgba(255,255,255,.045); --panel2:rgba(255,255,255,.08);
+  --stroke:rgba(255,255,255,.10); --txt:#f0eaf5; --muted:#9589a8;
+  --gold:#fbbf24; --rose:#f43f5e; --purple:#a855f7;
+  --r:20px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth; scroll-padding-top:80px}
+body{
+  background:var(--bg); color:var(--txt); line-height:1.65;
+  font-family:'Outfit',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  overflow-x:hidden; -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:''; position:fixed; inset:0; z-index:-2;
+  background:
+    radial-gradient(900px 600px at 12% -10%, rgba(251,191,36,.20), transparent 60%),
+    radial-gradient(800px 700px at 95% 8%, rgba(244,63,94,.18), transparent 60%),
+    radial-gradient(900px 700px at 50% 115%, rgba(168,85,247,.14), transparent 60%),
+    var(--bg);
+}
+body::after{
+  content:''; position:fixed; inset:0; z-index:-1; opacity:.45; pointer-events:none;
+  background-image:
+    linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+  background-size:64px 64px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 25%, transparent 72%);
+  mask-image: radial-gradient(ellipse at 50% 0%, #000 25%, transparent 72%);
+}
+code,pre,.mono{font-family:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace}
+h1,h2,h3{font-weight:800; letter-spacing:-.02em; line-height:1.15}
+
+/* Topbar */
+.topbar{
+  position:fixed; top:0; left:0; right:0; height:58px; z-index:100;
+  display:flex; align-items:center; justify-content:space-between; gap:14px;
+  padding:0 18px; backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+  background:rgba(7,5,14,.78); border-bottom:1px solid var(--stroke);
+}
+.brand{display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:-.01em}
+.brand .dot{width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--rose));box-shadow:0 0 14px var(--gold)}
+.brand small{font-weight:400;color:var(--muted);font-size:12px}
+.xpwrap{display:flex; align-items:center; gap:10px; font-size:13px}
+.xp-ring{
+  display:flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;
+  background:linear-gradient(135deg,rgba(251,191,36,.16),rgba(244,63,94,.16));
+  border:1px solid var(--stroke); font-weight:600;
+}
+.xp-ring b{color:var(--gold); font-weight:800}
+.xp-bar{width:90px;height:5px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.xp-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--rose));transition:width .5s cubic-bezier(.2,.7,.2,1);border-radius:99px}
+.progress-line{position:absolute;bottom:-1px;left:0;height:2px;width:0;background:linear-gradient(90deg,var(--gold),var(--rose),var(--purple));box-shadow:0 0 14px rgba(251,191,36,.7);transition:width .12s linear}
+
+/* Rail */
+.rail{position:fixed; right:16px; top:50%; transform:translateY(-50%); z-index:90; display:flex; flex-direction:column; gap:12px}
+.rail a{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.16);transition:.3s;position:relative}
+.rail a:hover{background:var(--gold);transform:scale(1.35)}
+.rail a.active{background:linear-gradient(135deg,var(--gold),var(--rose));box-shadow:0 0 12px var(--gold);transform:scale(1.25)}
+.rail a::after{
+  content:attr(data-label); position:absolute; right:22px; top:50%; transform:translateY(-50%);
+  white-space:nowrap; font-size:11.5px; padding:4px 10px; border-radius:8px;
+  background:rgba(12,8,20,.95); border:1px solid var(--stroke); color:var(--muted);
+  opacity:0; pointer-events:none; transition:.25s;
+}
+.rail a:hover::after{opacity:1}
+@media(max-width:960px){.rail{display:none}}
+
+main{max-width:1120px; margin:0 auto; padding:0 20px 120px}
+.module{padding:72px 0 8px}
+.mod-head{display:flex; gap:18px; align-items:flex-start; margin-bottom:26px}
+.mod-num{
+  flex:0 0 auto; width:54px; height:54px; border-radius:17px; display:grid; place-items:center;
+  font-weight:800; font-size:19px; color:#0b1216;
+  background:linear-gradient(135deg,var(--gold),var(--rose));
+  box-shadow:0 12px 30px -14px rgba(251,191,36,.9);
+}
+.mod-head h2{font-size:clamp(22px,3.2vw,32px)}
+.mod-sub{color:var(--muted); font-size:15px; margin-top:2px}
+
+.card{
+  background:var(--panel); border:1px solid var(--stroke); border-radius:var(--r);
+  padding:24px; backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  transition:transform .35s cubic-bezier(.2,.7,.2,1), border-color .35s, background .35s;
+}
+.card:hover{border-color:rgba(255,255,255,.2); background:rgba(255,255,255,.06)}
+.card h3{font-size:17px; margin-bottom:12px; display:flex; align-items:center; gap:8px}
+.grid-2{display:grid; grid-template-columns:1fr 1fr; gap:18px}
+.grid-3{display:grid; grid-template-columns:repeat(3,1fr); gap:16px}
+@media(max-width:820px){.grid-2,.grid-3{grid-template-columns:1fr}}
+.lead{font-size:15.5px; margin-bottom:14px}
+.muted{color:var(--muted); font-size:14px}
+b{color:#fff}
+
+pre.code{
+  background:#0c0816; border:1px solid var(--stroke); border-radius:16px;
+  padding:16px 18px; overflow-x:auto; font-size:13.5px; line-height:1.75;
+  color:#e0d8ef; margin:12px 0;
+}
+pre.code::-webkit-scrollbar{height:6px}
+pre.code::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:99px}
+.c-kw{color:var(--purple)} .c-str{color:#a8f0c6} .c-num{color:var(--gold)}
+.c-com{color:#504b6b; font-style:italic} .c-fn{color:#22d3ee}
+.c-cls{color:var(--rose); font-weight:700} .c-self{color:var(--gold)}
+p code, li code, td code, .inline-code{
+  background:rgba(255,255,255,.07); padding:2px 7px; border-radius:7px;
+  font-size:13px; color:#22d3ee; border:1px solid rgba(255,255,255,.06);
+}
+
+.btn{
+  display:inline-flex; align-items:center; gap:8px; padding:12px 22px; border-radius:14px;
+  font-family:inherit; font-size:15px; font-weight:600; cursor:pointer; border:1px solid var(--stroke);
+  background:var(--panel2); color:var(--txt); transition:.25s; text-decoration:none;
+}
+.btn:hover{transform:translateY(-2px); background:rgba(255,255,255,.14)}
+.btn-primary{
+  background:linear-gradient(135deg,var(--gold),var(--rose)); border:none; color:#0b1216;
+  box-shadow:0 14px 34px -14px rgba(251,191,36,.95);
+}
+.btn-primary:hover{box-shadow:0 18px 42px -12px rgba(251,191,36,1)}
+.btn-mini{
+  padding:6px 13px; font-size:12.5px; border-radius:9px; background:rgba(255,255,255,.07);
+  border:1px solid var(--stroke); color:var(--muted); cursor:pointer; font-family:inherit;
+  transition:.2s;
+}
+.btn-mini:hover{color:#fff; background:rgba(255,255,255,.14)}
+.btn-mini.on{color:#0b1216; background:linear-gradient(135deg,var(--gold),var(--rose)); border-color:transparent; font-weight:700}
+
+/* Hero */
+.hero{padding:130px 0 40px; text-align:center; position:relative}
+.hero .badge{
+  display:inline-flex; align-items:center; gap:8px; padding:7px 16px; border-radius:99px;
+  background:rgba(251,191,36,.1); border:1px solid rgba(251,191,36,.35);
+  color:var(--gold); font-size:12.5px; font-weight:600; letter-spacing:.06em; text-transform:uppercase;
+  margin-bottom:24px;
+}
+.hero .badge span.pulse{width:7px;height:7px;border-radius:50%;background:var(--gold);animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(251,191,36,.6)}50%{opacity:.6;box-shadow:0 0 0 7px rgba(251,191,36,0)}}
+.hero h1{
+  font-size:clamp(38px,7vw,74px); line-height:1.02; margin-bottom:20px;
+  background:linear-gradient(120deg,#fff 15%,var(--gold) 40%,var(--rose) 65%,var(--purple) 85%,#fff 100%);
+  background-size:220% auto; -webkit-background-clip:text; background-clip:text;
+  -webkit-text-fill-color:transparent; animation:shine 9s linear infinite;
+}
+@keyframes shine{to{background-position:220% center}}
+.hero p.sub{max-width:640px; margin:0 auto 30px; color:var(--muted); font-size:17px}
+.hero-actions{display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-bottom:52px}
+.stats{display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:46px}
+.stat{padding:12px 22px; border-radius:14px; background:var(--panel); border:1px solid var(--stroke); font-size:13px; color:var(--muted)}
+.stat b{display:block; font-size:20px; color:#fff; font-weight:800}
+
+/* Terminal */
+.terminal{
+  max-width:640px; margin:0 auto; border-radius:18px; overflow:hidden;
+  border:1px solid var(--stroke); background:#0c0816;
+  box-shadow:0 40px 90px -40px rgba(0,0,0,.9), 0 0 60px -20px rgba(251,191,36,.35);
+  text-align:left;
+}
+.term-bar{display:flex; align-items:center; gap:7px; padding:11px 15px; background:rgba(255,255,255,.04); border-bottom:1px solid var(--stroke)}
+.term-bar i{width:11px;height:11px;border-radius:50%;display:block}
+.term-bar i:nth-child(1){background:#ff5f57}.term-bar i:nth-child(2){background:#febc2e}.term-bar i:nth-child(3){background:#28c840}
+.term-bar span{margin-left:8px; font-size:11.5px; color:var(--muted); font-family:'JetBrains Mono',monospace}
+.term-body{padding:20px 20px 24px; font-family:'JetBrains Mono',monospace; font-size:13px; min-height:200px; line-height:1.9}
+.term-body .pr{color:#22d3ee} .term-body .out{color:var(--gold)}
+.cursor{display:inline-block; width:9px; height:17px; background:#22d3ee; vertical-align:-3px; animation:blink 1s step-end infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* Quiz */
+.quiz{margin-top:6px}
+.quiz .q{font-size:15.5px; margin-bottom:14px; font-weight:600}
+.opt{
+  display:block; width:100%; text-align:left; padding:13px 16px; border-radius:13px;
+  background:var(--panel); border:1px solid var(--stroke); color:var(--txt);
+  cursor:pointer; font-family:inherit; font-size:14.5px; margin-bottom:9px;
+  transition:.22s cubic-bezier(.2,.7,.2,1);
+}
+.opt:hover{background:var(--panel2); transform:translateX(5px); border-color:rgba(255,255,255,.22)}
+.opt.ok{border-color:#22c55e; background:rgba(34,197,94,.13); box-shadow:0 0 0 1px rgba(34,197,94,.45)}
+.opt.no{border-color:#f87171; background:rgba(248,113,113,.1); opacity:.85}
+.opt:disabled{cursor:default; transform:none}
+.fb{
+  margin-top:12px; padding:0 16px; border-radius:13px; font-size:14px;
+  max-height:0; overflow:hidden; opacity:0; transition:.4s cubic-bezier(.2,.7,.2,1);
+  border:1px solid transparent;
+}
+.fb.show{max-height:500px; opacity:1; padding:13px 16px}
+.fb.good{background:rgba(34,197,94,.1); border-color:rgba(34,197,94,.32); color:#baf5dd}
+.fb.bad{background:rgba(245,158,11,.09); border-color:rgba(245,158,11,.32); color:#ffe1a3}
+.retry{margin-top:9px; background:none; border:none; color:var(--muted); font-size:12.5px; cursor:pointer; text-decoration:underline; font-family:inherit; padding:0}
+.retry:hover{color:var(--gold)}
+
+/* Demo */
+.demo{background:rgba(0,0,0,.24); border:1px solid var(--stroke); border-radius:16px; padding:18px; margin-top:14px}
+.demo label{font-size:13.5px; color:var(--muted); display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+.demo-out{
+  margin-top:14px; padding:12px 16px; border-radius:12px; font-family:'JetBrains Mono',monospace;
+  font-size:13.5px; background:rgba(251,191,36,.08); border:1px solid rgba(251,191,36,.28); color:#fce4a3;
+  white-space:pre-wrap; word-break:break-word; line-height:1.7;
+}
+.demo-out.ok{background:rgba(34,197,94,.1); border-color:rgba(34,197,94,.32); color:#baf5dd}
+.demo-out.err{background:rgba(244,63,94,.1); border-color:rgba(244,63,94,.32); color:#ffc2cb}
+.demo-out.info{background:rgba(168,85,247,.1); border-color:rgba(168,85,247,.32); color:#d8ccff}
+
+.demo input[type=text], .demo input[type=number], .demo input:not([type]){
+  padding:10px 14px; border-radius:11px; background:rgba(0,0,0,.35);
+  border:1px solid var(--stroke); color:var(--txt); font-family:'JetBrains Mono',monospace;
+  font-size:13px; outline:none; transition:.25s; min-width:120px;
+}
+.demo input:focus{border-color:var(--gold); box-shadow:0 0 0 3px rgba(251,191,36,.15)}
+
+/* Instance builder */
+.inst-add{display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap}
+.inst-add input{flex:1; min-width:120px}
+.inst-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:12px}
+.inst-card{
+  position:relative; padding:26px 14px 14px; border-radius:14px; text-align:center;
+  background:linear-gradient(135deg,rgba(251,191,36,.1),rgba(244,63,94,.1));
+  border:1px solid var(--stroke); transition:.35s; animation:popIn .4s cubic-bezier(.2,.9,.3,1.2);
+}
+@keyframes popIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+.inst-card .tag{
+  position:absolute; top:-11px; left:50%; transform:translateX(-50%);
+  padding:3px 12px; border-radius:8px; font-family:'JetBrains Mono',monospace;
+  font-size:11.5px; font-weight:700; white-space:nowrap;
+  background:linear-gradient(135deg,var(--gold),var(--rose)); color:#0b1216;
+}
+.inst-card .name{font-family:'JetBrains Mono',monospace; font-size:14px; color:var(--gold); margin-bottom:6px; word-break:break-all}
+.inst-card .props{font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--muted); line-height:1.6}
+.inst-card .props b{color:#22d3ee}
+
+/* Attributes demo */
+.attr-demo{display:grid; grid-template-columns:1fr; gap:14px}
+.attr-class{
+  padding:18px; border-radius:14px; background:rgba(168,85,247,.08); border:1px solid rgba(168,85,247,.35);
+}
+.attr-class h4{font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--purple); margin-bottom:10px}
+.attr-insts{display:grid; grid-template-columns:repeat(3,1fr); gap:12px}
+@media(max-width:600px){.attr-insts{grid-template-columns:1fr}}
+.attr-inst{
+  padding:14px; border-radius:12px; background:rgba(255,255,255,.04); border:1px solid var(--stroke);
+  transition:.35s;
+}
+.attr-inst h5{font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--gold); margin-bottom:8px}
+.attr-inst .vals{font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--muted); line-height:1.9}
+.attr-inst .shadow{color:var(--rose); font-weight:700}
+.attr-inst .inherited{color:var(--muted); font-style:italic}
+.attr-actions{display:flex; gap:8px; flex-wrap:wrap; margin-top:14px}
+
+/* Method types */
+.mt-tabs{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px}
+.mt-tab{
+  padding:10px 16px; border-radius:12px; background:rgba(255,255,255,.05); border:1px solid var(--stroke);
+  color:var(--muted); font-family:inherit; font-size:13.5px; cursor:pointer; transition:.2s;
+}
+.mt-tab:hover{color:#fff; background:rgba(255,255,255,.1)}
+.mt-tab.on{background:linear-gradient(135deg,var(--gold),var(--rose)); color:#0b1216; border-color:transparent; font-weight:700}
+.mt-panel{display:none}
+.mt-panel.on{display:block; animation:fadeIn .4s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* Encapsulation explorer */
+.enc-tries{display:flex; flex-direction:column; gap:8px; margin-top:12px}
+.enc-try{
+  display:flex; align-items:center; gap:10px; padding:11px 15px; border-radius:11px;
+  background:rgba(255,255,255,.04); border:1px solid var(--stroke);
+  font-family:'JetBrains Mono',monospace; font-size:13px; cursor:pointer; transition:.25s;
+  text-align:left; color:var(--txt);
+}
+.enc-try:hover{background:rgba(255,255,255,.1); transform:translateX(3px)}
+.enc-try .arrow{color:var(--muted); font-size:11px}
+.enc-try.ok{border-color:rgba(34,197,94,.5); background:rgba(34,197,94,.08)}
+.enc-try.err{border-color:rgba(244,63,94,.5); background:rgba(244,63,94,.08)}
+.enc-try.warn{border-color:rgba(251,191,36,.5); background:rgba(251,191,36,.08)}
+
+/* Inheritance chain */
+.chain{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:14px 0}
+.chain-node{
+  padding:10px 18px; border-radius:12px; background:rgba(255,255,255,.06);
+  border:1px solid var(--stroke); font-family:'JetBrains Mono',monospace; font-size:13px;
+  color:var(--muted); transition:.4s cubic-bezier(.2,.7,.2,1); position:relative;
+}
+.chain-node.active{
+  background:linear-gradient(135deg,var(--gold),var(--rose)); color:#0b1216; font-weight:700;
+  border-color:transparent; box-shadow:0 0 24px rgba(251,191,36,.6); transform:scale(1.05);
+}
+.chain-node.done{background:rgba(34,197,94,.14); border-color:rgba(34,197,94,.4); color:#baf5dd}
+.chain-arrow{color:var(--muted); font-size:14px}
+
+/* MRO diagram */
+.mro-diagram{
+  display:flex; flex-direction:column; align-items:center; gap:8px; padding:20px 0; position:relative;
+}
+.mro-level{display:flex; gap:60px; justify-content:center; position:relative; z-index:1}
+.mro-node{
+  padding:12px 22px; border-radius:12px; border:1px solid var(--stroke);
+  background:rgba(255,255,255,.05); font-family:'JetBrains Mono',monospace;
+  font-weight:700; font-size:14px; cursor:pointer; transition:.3s;
+  min-width:60px; text-align:center;
+}
+.mro-node:hover{background:rgba(255,255,255,.1); transform:scale(1.05)}
+.mro-node.active{background:linear-gradient(135deg,var(--gold),var(--rose)); color:#0b1216; border-color:transparent; box-shadow:0 0 24px rgba(251,191,36,.7); transform:scale(1.08)}
+.mro-node.A{color:var(--purple); border-color:rgba(168,85,247,.4)}
+.mro-node.B{color:var(--gold); border-color:rgba(251,191,36,.4)}
+.mro-node.C{color:var(--rose); border-color:rgba(244,63,94,.4)}
+.mro-node.D{color:#22d3ee; border-color:rgba(34,211,238,.4)}
+.mro-line{
+  width:1px; background:linear-gradient(180deg,transparent,var(--stroke),transparent);
+  height:20px;
+}
+.mro-order{
+  display:flex; gap:8px; flex-wrap:wrap; margin-top:14px;
+  font-family:'JetBrains Mono',monospace; font-size:13px; align-items:center;
+}
+.mro-order span{color:var(--muted)}
+.mro-order b{padding:5px 12px; border-radius:8px; background:rgba(255,255,255,.06); border:1px solid var(--stroke); color:var(--gold)}
+
+/* Dunder builder */
+.dunder-controls{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px}
+.dunder-cb{
+  display:inline-flex; align-items:center; gap:7px; padding:8px 13px; border-radius:10px;
+  background:rgba(255,255,255,.05); border:1px solid var(--stroke); cursor:pointer;
+  font-family:'JetBrains Mono',monospace; font-size:12.5px; color:var(--muted); transition:.2s;
+}
+.dunder-cb:hover{background:rgba(255,255,255,.1); color:#fff}
+.dunder-cb input{accent-color:var(--gold); cursor:pointer}
+.dunder-cb.checked{border-color:rgba(251,191,36,.5); color:var(--gold); background:rgba(251,191,36,.08)}
+.dunder-output{
+  padding:16px; border-radius:12px; background:#0c0816; border:1px solid var(--stroke);
+  font-family:'JetBrains Mono',monospace; font-size:13px; line-height:1.85; color:#e0d8ef;
+  white-space:pre-wrap; min-height:180px;
+}
+
+/* Composition comparison */
+.comp-toggle{display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap}
+.comp-panel{display:none}
+.comp-panel.on{display:block; animation:fadeIn .4s ease}
+
+/* Notes */
+.note-wrap{margin-top:14px}
+.note-wrap textarea{
+  width:100%; min-height:88px; padding:14px; border-radius:13px; resize:vertical;
+  background:rgba(0,0,0,.32); border:1px solid var(--stroke); color:var(--txt);
+  font-family:inherit; font-size:14px; line-height:1.6; outline:none; transition:.25s;
+}
+.note-wrap textarea:focus{border-color:var(--gold); box-shadow:0 0 0 3px rgba(251,191,36,.12)}
+.saved{font-size:11.5px; color:#22c55e; margin-left:8px; letter-spacing:.04em}
+
+/* Reto */
+.reto-top{display:flex; align-items:center; gap:14px; margin-bottom:20px; font-size:12.5px; color:var(--muted)}
+.reto-bar{flex:1; height:5px; border-radius:99px; background:rgba(255,255,255,.1); overflow:hidden}
+.reto-bar i{display:block; height:100%; width:0; border-radius:99px; background:linear-gradient(90deg,var(--gold),var(--rose)); transition:width .45s cubic-bezier(.2,.7,.2,1)}
+.conf{display:flex; gap:9px; flex-wrap:wrap; margin:4px 0 16px}
+.conf button{
+  padding:9px 16px; border-radius:11px; border:1px solid var(--stroke); background:var(--panel);
+  color:var(--muted); font-family:inherit; font-size:13.5px; cursor:pointer; transition:.2s;
+}
+.conf button:hover{background:var(--panel2); color:#fff}
+.conf button.sel{background:linear-gradient(135deg,var(--gold),var(--rose)); color:#0b1216; border-color:transparent; font-weight:700}
+.reto-q{font-size:16px; font-weight:600; margin-bottom:16px; line-height:1.65}
+.reto-q code{font-size:13px; display:inline-block; margin:2px 0}
+.resultado{text-align:center; padding:20px 0}
+.resultado .big{font-size:56px; font-weight:800; background:linear-gradient(135deg,var(--gold),var(--rose)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; line-height:1.1}
+
+/* Toast */
+#toast{
+  position:fixed; bottom:26px; left:50%; transform:translate(-50%,90px); z-index:200;
+  padding:13px 24px; border-radius:14px; font-weight:600; font-size:14px;
+  background:linear-gradient(135deg,var(--gold),var(--rose)); color:#0b1216;
+  box-shadow:0 20px 50px -18px rgba(251,191,36,1); opacity:0;
+  transition:.45s cubic-bezier(.2,.9,.3,1.2); pointer-events:none; white-space:nowrap;
+}
+#toast.show{transform:translate(-50%,0); opacity:1}
+
+/* Reveal */
+.reveal{opacity:0; transform:translateY(26px); transition:opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1; transform:none}
+
+footer{text-align:center; padding:70px 20px 40px; color:var(--muted); font-size:13.5px; border-top:1px solid var(--stroke); margin-top:60px}
+footer b{color:var(--gold)}
+
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important; transition:none!important}
+  .reveal{opacity:1; transform:none}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <span class="dot"></span> Python <small>· orientado a objetos</small>
+  </div>
+  <div class="xpwrap">
+    <div class="xp-bar"><i id="xp-fill"></i></div>
+    <div class="xp-ring">Nv. <b id="lvl-val">1</b> · <b id="xp-val">0</b> XP</div>
+  </div>
+  <div class="progress-line" id="progress-line"></div>
+</div>
+
+<nav class="rail" id="rail">
+  <a href="#inicio" data-label="Inicio"></a>
+  <a href="#m1" data-label="Clases y objetos"></a>
+  <a href="#m2" data-label="Atributos"></a>
+  <a href="#m3" data-label="Tipos de métodos"></a>
+  <a href="#m4" data-label="Encapsulación"></a>
+  <a href="#m5" data-label="Herencia y super()"></a>
+  <a href="#m6" data-label="MRO"></a>
+  <a href="#m7" data-label="Polimorfismo y ABC"></a>
+  <a href="#m8" data-label="Composición"></a>
+  <a href="#m9" data-label="Dunders"></a>
+  <a href="#m10" data-label="Reto final"></a>
+</nav>
+
+<main>
+
+<!-- HERO -->
+<section class="hero" id="inicio">
+  <div class="badge"><span class="pulse"></span> Orientado a objetos · del molde al sistema</div>
+  <h1>Piensa en<br>objetos</h1>
+  <p class="sub">Una clase no es una plantilla que memorizas: es un <b>contrato</b> que modelas. Vas a construir objetos, romperlos, heredarlos y entender qué hace Python por debajo.</p>
+  <div class="hero-actions">
+    <a href="#m1" class="btn btn-primary">Empezar la ruta →</a>
+    <a href="#m9" class="btn">Ir a los dunders</a>
+  </div>
+  <div class="terminal">
+    <div class="term-bar"><i></i><i></i><i></i><span>~/python — REPL</span></div>
+    <div class="term-body" id="term"></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>10</b>módulos</div>
+    <div class="stat"><b>9</b>demos</div>
+    <div class="stat"><b>8</b>dunders</div>
+    <div class="stat"><b>OOP</b>a fondo</div>
+  </div>
+</section>
+
+<!-- M1 · CLASES Y OBJETOS -->
+<section class="module" id="m1">
+  <div class="mod-head reveal">
+    <div class="mod-num">01</div>
+    <div>
+      <h2>Clases y objetos</h2>
+      <p class="mod-sub">El molde y las piezas. La relación más importante de la POO.</p>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card reveal">
+      <p class="lead">Una <b>clase</b> define qué atributos y métodos tendrá un objeto. Cada <b>instancia</b> es un objeto concreto creado a partir de la clase, con <b>su propio estado</b>.</p>
+      <pre class="code">class Cuenta:
+    def __init__(self, titular, saldo=0):
+        self.titular = titular
+        self.saldo = saldo
+
+    def depositar(self, monto):
+        self.saldo += monto
+
+# cada instancia tiene su propio estado
+ana  = Cuenta("Ana", 100)
+luis = Cuenta("Luis")</pre>
+      <p class="muted" style="margin-top:10px"><code>self</code> es la instancia concreta sobre la que se llama el método. Python lo pasa automáticamente.</p>
+    </div>
+    <div class="card reveal">
+      <h3>🏗️ Construye instancias</h3>
+      <div class="demo">
+        <div class="inst-add">
+          <input id="inst-name" placeholder="Titular" value="Ana">
+          <input id="inst-saldo" type="number" placeholder="Saldo" value="100">
+          <button class="btn-mini on" id="inst-create">+ Crear instancia</button>
+          <button class="btn-mini" id="inst-reset">↺ Reset</button>
+        </div>
+        <div class="inst-grid" id="inst-grid"></div>
+        <div class="demo-out info" style="margin-top:14px">Cada instancia tiene sus propios atributos. Modificar una no afecta a las demás.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card reveal" style="margin-top:18px">
+    <h3>🎯 Comprueba</h3>
+    <div class="quiz" data-answer="1" data-xp="15"
+         data-ok="Exacto. self es la instancia concreta: por eso dos objetos de la misma clase pueden tener atributos distintos."
+         data-no="self no es la clase: es la instancia sobre la que se llama el método. Python la pasa automáticamente para que el método sepa sobre qué objeto operar.">
+      <p class="q">¿Qué representa <code>self</code> dentro de un método de instancia?</p>
+      <button class="opt">La clase</button>
+      <button class="opt">La instancia concreta sobre la que se llama</button>
+      <button class="opt">El módulo donde está la clase</button>
+      <button class="opt">Una referencia global</button>
+      <div class="fb"></div>
+    </div>
+  </div>
+</section>
+
+<!-- M2 · ATRIBUTOS -->
+<section class="module" id="m2">
+  <div class="mod-head reveal">
+    <div class="mod-num">02</div>
+    <div>
+      <h2>Atributos de instancia vs. atributos de clase</h2>
+      <p class="mod-sub">El gotcha que más veces confunde a quien empieza con POO.</p>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card reveal">
+      <p class="lead">Un atributo <b>de clase</b> vive en la clase y es compartido. Un atributo <b>de instancia</b> vive en el objeto y es propio. Cuando lees <code>obj.atributo</code>, Python busca primero en la instancia y luego en la clase.</p>
+      <pre class="code">class Contador:
+    total = 0          # atributo de CLASE
+
+c1 = Contador()
+c2 = Contador()
+
+Contador.total = 10    # ambos lo ven: 10
+c1.total = 5           # c1 lo "sombrea" con el suyo
+
+print(c2.total)        # 10 (sigue de la clase)
+print(c1.total)        # 5  (propio)</pre>
+    </div>
+    <div class="card reveal">
+      <h3>🧪 Juega con la sombra</h3>
+      <div class="demo">
+        <div class="attr-demo">
+          <div class="attr-class">
+            <h4>class Contador</h4>
+            <div class="vals" style="font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--purple)">
+              total = <b id="attr-class-val" style="color:var(--gold)">0</b> <span style="color:var(--muted)">(atributo de clase)</span>
+            </div>
+          </div>
+          <div class="attr-insts" id="attr-insts"></div>
+          <div class="attr-actions">
+            <button class="btn-mini" data-attr="class-add">Contador.total += 5</button>
+            <button class="btn-mini" data-attr="inst-add">c1.total += 5</button>
+            <button class="btn-mini" data-attr="inst-del">del c1.total</button>
+            <button class="btn-mini" data-attr="reset">↺ Reset</button>
+          </div>
+          <div class="demo-out info" id="attr-out">Estado inicial. Todo apunta al atributo de clase.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card reveal" style="margin-top:18px">
+    <h3>⚠️ El clásico mutable por defecto</h3>
+    <pre class="code">class Bolsa:
+    def __init__(self, items=[]):   # ❌ ¡peligro!
+        self.items = items
+
+b1 = Bolsa()
+b2 = Bolsa()
+b1.items.append("manzana")
+print(b2.items)   # ['manzana']  ← ¿qué?</pre>
+    <p class="muted" style="margin-top:10px">El <code>[]</code> por defecto se crea <b>una sola vez</b> y se comparte entre todas las instancias. Solución: <code>def __init__(self, items=None)</code> y dentro <code>self.items = items if items is not None else []</code>.</p>
+  </div>
+
+  <div class="card reveal" style="margin-top:18px">
+    <h3>🎯 Comprueba</h3>
+    <div class="quiz" data-answer="2" data-xp="15"
+         data-ok="Correcto. El mutable por defecto se comparte entre instancias porque Python evalúa el argumento una sola vez, al definir la función."
+         data-no="Python evalúa los argumentos por defecto UNA vez, al definir la función. Si es un mutable, todas las instancias comparten el mismo objeto.">
+      <p class="q">¿Cuál es el problema con <code>def __init__(self, items=[])</code>?</p>
+      <button class="opt">Es más lento</button>
+      <button class="opt">Lanza un SyntaxError</button>
+      <button class="opt">Todas las instancias comparten el mismo <code>[]</code></button>
+      <button class="opt">Obliga a pasar items siempre</button>
+      <div class="fb"></div>
+    </div>
+  </div>
+</section>
+
+<!-- M3 · TIPOS DE MÉTODOS -->
+<section class="module" id="m3">
+  <div class="mod-head reveal">
+    <div class="mod-num">03</div>
+    <div>
+      <h2>Tipos de métodos</h2>
+      <p class="mod-sub">No todos los métodos necesitan una instancia. Algunos necesitan la clase.</p>
+    </div>
+  </div>
+
+  <div class="card reveal">
+    <div class="mt-tabs">
+      <button class="mt-tab on" data-mt="inst">Método de instancia</button>
+      <button class="mt-tab" data-mt="cls">@classmethod</button>
+      <button class="mt-tab" data-mt="stat">@staticmethod</button>
+    </div>
+
+    <div class="mt-panel on" id="mt-inst">
+      <pre class="code">class Perro:
+    def __init__(self, nombre):
+        self.nombre = nombre
+
+    def ladrar(self):        # self = instancia
+        return f"{self.nombre} dice ¡Guau!"
+
+p = Perro("Toby")
+p.ladrar()                  # ✅ funciona</pre>
+      <div class="demo-out" style="margin-top:14px">
+        <b style="color:var(--gold)">self</b> = la instancia concreta.<br>
+        Se llama sobre un objeto: <code>p.ladrar()</code>.<br>
+        Puede leer y modificar atributos de esa instancia.
+      </div>
+    </div>
+
+    <div class="mt-panel" id="mt-cls">
+      <pre class="code">class Perro:
+    especie = "Canis lupus"
+
+    @classmethod
+    def de_otra_especie(cls, nombre):   # cls = la clase
+        return cls(nombre)              # crea instancia
+
+    @classmethod
+    def describir_especie(cls):
+        return cls.especie
+
+Perro.describir_especie()               # ✅ funciona
+Perro.de_otra_especie("Toby")           # alternativa a __init__</pre>
+      <div class="demo-out" style="margin-top:14px">
+        <b style="color:var(--gold)">cls</b> = la clase, no la instancia.<br>
+        Se puede llamar sobre la clase: <code>Perro.metodo()</code>.<br>
+        Útil para constructores alternativos: <code>dict.fromkeys()</code>, <code>datetime.fromtimestamp()</code>.
+      </div>
+    </div>
+
+    <div class="mt-panel" id="mt-stat">
+      <pre class="code">class Calculadora:
+    @staticmethod
+    def sumar(a, b):        # ni self ni cls
+        return a + b
+
+Calculadora.sumar(2, 3)     # ✅ 5
+Calculadora().sumar(2, 3)   # ✅ 5 (también)</pre>
+      <div class="demo-out" style="margin-top:14px">
+        No recibe ni instancia ni clase.<br>
+        Es una <b>función</b> que por conveniencia vive dentro de la clase.<br>
+        Si no necesita estado, es staticmethod.
+      </div>
+    </div>
+  </div>
+
+  <div class="card reveal" style="margin-top:18px">
+    <h3>🎯 Comprueba</h3>
+    <div class="quiz" data-answer="2" data-xp="15"
+         data-ok="Correcto. @classmethod recibe la clase (cls), y por eso puede usarse como constructor alternativo: recibe la clase y devuelve una instancia."
+         data-no="Un @classmethod recibe la clase como primer argumento (cls). Eso le permite crear instancias nuevas, consultar la clase, o trabajar con herencia sin tocar la instancia.">
+      <p class="q">¿Para qué sirve un <code>@classmethod</code>?</p>
+      <button class="opt">Para métodos que no usan ni self ni cls</button>
+      <button class="opt">Para definir propiedades de solo lectura</button>
+      <button class="opt">Para métodos que reciben la clase y pueden crear instancias</button>
+      <button class="opt">Para evitar crear instancias</button>
+      <div class="fb"></div>
+    </div>
+  </div>
+</section>
+
+<!-- M4 · ENCAPSULACIÓN -->
+<section class="module" id="m4">
+  <div class="mod-head reveal">
+    <div class="mod-num">04</div>
+    <div>
+      <h2>Encapsulación y name mangling</h2>
+      <p class="mod-sub">Python no tiene privados reales. Tiene convenciones y un truco del compilador.</p>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card reveal">
+      <h3>🔒 Los tres niveles</h3>
+      <pre class="code">class Cuenta:
+    def __init__(self):
+        self.publico    = "todos"
+        self._protegido = "convención"
+        self.__privado  = "name mangling"</pre>
+      <p class="muted" style="margin-top:10px">
+        <code>publico</code>: accesible desde cualquier lado.<br>
+        <code>_protegido</code>: convención «no lo toques desde fuera».<br>
+        <code>__privado</code>: Python lo renombra a <code>_Cuenta__privado</code>.
+      </p>
+    </div>
+    <div class="card reveal">
+      <h3>🔍 Prueba a acceder</h3>
+      <div class="demo">
+        <p class="muted" style="margin-bottom:10px">Pulsa cada acceso para ver qué ocurre:</p>
+        <div class="enc-tries">
+          <button class="enc-try" data-enc="publico"><span class="arrow">›</span> c.publico</button>
+          <button class="enc-try" data-enc="protegido"><span class="arrow">›</span> c._protegido</button>
+          <button class="enc-try" data-enc="privado"><span class="arrow">›</span> c.__privado</button>
+          <button class="enc-try" data-enc="mangled"><span class="arrow">›</span> c._Cuenta__privado</button>
+        </div>
+        <div class="demo-out" id="enc-out" style="margin-top:14px">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card reveal" style="margin-top:18px">
+    <h3>💡 El name mangling por dentro</h3>
+    <p class="muted" style="margin-bottom:10px">Cuando escribes <code>self.__privado</code> dentro de la clase, Python lo traduce a <code>self._NombreDeLaClase__privado</code>. No es privacidad real: es una barrera contra accesos accidentales.</p>
+    <pre class="code">c = Cuenta()
+c.__privado              # AttributeError
+c._Cuenta__privado       # "name mangling"  ← funciona
+
+# La idea: si ves el nombre con _Clase__, sabes que estás
+# tocando algo que el autor consideró interno.</pre>
+  </div>
+
+  <div class="card reveal" style="margin-top:18px">
+    <h3>🎯 Comprueba</h3>
+    <div class="quiz" data-answer="1" data-xp="15"
+         data-ok="Exacto. __privado se renombra a _Cuenta__privado por el name mangling. Puedes acceder por ese nombre, pero es señal de que estás yendo contra el diseño."
+         data-no="No hay privados reales en Python. El doble guion bajo activa un renombrado a _Clase__atributo. Técnicamente puedes acceder, pero no deberías.">
+      <p class="q">¿Qué hace <code>__privado</code> en Python?</p>
+      <button class="opt">Bloquea el acceso completamente</button>
+      <button class="opt">Lo renombra a <code>_Clase__privado</code></button>
+      <button class="opt">Lo hace público</button>
+      <button class="opt">Lanza error en runtime</button>
+      <div class="fb"></div>
+    </div>
+  </div>
+</section>
+
+<!-- M5 · HERENCIA Y SUPER -->
+<section class="module" id="m5">
+  <div class="mod-head reveal">
+    <div class="mod-num">05</div>
+    <div>
+      <h2>Herencia y super()</h2>
+      <p class="mod-sub">Reutilizar comportamiento sin copiar y pegar. Y llamar al padre sin nombrarlo.</p>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card reveal">
+      <p class="lead">Una subclase hereda métodos y atributos de la superclase. Puede <b>sobrescribirlos</b> (mismo nombre, nueva implementación) o <b>extenderlos</b> con <code>super()</code>.</p>
+      <pre class="code">class Animal:
+    def speak(self):
+        return "..."
+
+class Dog(Animal):
+    def speak(self):
+        return "¡Guau!"
+
+class Puppy(Dog):
+    def speak(self):
+        base = super().speak()   # llama a Dog
+        return f"{base} (en pequeño)"</pre>
+    </div>
+    <div class="card reveal">
+      <h3>🎬 Ejecuta y mira la cadena</h3>
+      <div class="demo">
+        <button class="btn-mini on" id="chain-run">▶ Puppy().speak()</button>
+        <div class="chain" id="chain-vis">
+          <span class="chain-node" data-c="Puppy">Puppy.speak()</span>
+          <span class="chain-arrow">→</span>
+          <span class="chain-node" data-c="Dog">Dog.speak()</span>
+          <span class="chain-arrow">→</span>
+          <span class="chain-node" data-c="Animal">Animal.speak()</span>
+        </div>
+        <div class="demo-out" id="chain-out" style="margin-top:14px">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card reveal" style="margin-top:18px">
+    <h3>🧠 Por qué usar <code>super()</code> en lugar de <code>Animal.speak(self)</code></h3>
+    <p class="muted" style="margin-bottom:10px">Porque <code>super()</code> respeta el <b>MRO</b> (module 6). Si la clase cambia de jerarquía, <code>super()</code> sigue funcionando; la referencia explícita a <code>Animal</code> se rompe.</p>
+    <pre class="code"># ✅ robusto: sigue el MRO
+def speak(self):
+    return super().speak() + "!"
+
+# ❌ frágil: si Dog cambia de padre, esto se rompe
+def speak(self):
+    return Animal.speak(self) + "!"</pre>
+  </div>
+
+  <div class="card reveal" style="margin-top:18px">
+    <h3>🎯 Comprueba</h3>
+    <div class="quiz" data-answer="2" data-xp="15"
+         data-ok="Correcto. super() no llama «al padre»: llama al SIGUIENTE en el MRO. Eso lo hace cooperativo y compatible con herencia múltiple."
+         data-no="super() no significa «el padre directo»: significa «el siguiente en el MRO». Es la clave para que la herencia múltiple cooperativa funcione.">
+      <p class="q">¿A quién llama <code>super()</code> exactamente?</p>
+      <button class="opt">Al padre directo en la jerarquía</button>
+      <button class="opt">A la clase base del módulo</button>
+      <button class="opt">Al siguiente método en el MRO de la clase</button>
+      <button class="opt">A <code>object</code></button>
+      <div class="fb"></div>
+    </div>
+  </div>
+</section>
+
+<!-- M6 · MRO -->
+<section class="module" id="m6">
+  <div class="mod-head reveal">
+    <div class="mod-num">06</div>
+    <div>
+      <h2>MRO y herencia múltiple</h2>
+      <p class="mod-sub">El diamante que asusta. Y cómo Python lo resuelve sin ambigüedad.</p>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card reveal">
+      <p class="lead">Con herencia múltiple, Python necesita un orden claro para decidir qué método gana. Ese orden es el <b>MRO</b> (Method Resolution Order), calculado con el algoritmo <b>C3</b>.</p>
+      <pre class="code">class A:
+    def hola(self): return ["A"]
+
+class B(A):
+    def hola(self):
+        return ["B"] + super().hola()
+
+class C(A):
+    def hola(self):
+        return ["C"] + super().hola()
+
+class D(B, C):
+    def hola(self):
+        return ["D"] + super().hola()
+
+D().hola()   # → ["D", "B", "C", "A"]</pre>
+    </div>
+    <div class="card reveal">
+      <h3>💎 El diamante</h3>
+      <div class="mro-diagram">
+        <div class="mro-level"><div class="mro-node A" data-mro="A">A</div></div>
+        <div class="mro-line"></div>
+        <div class="mro-level"><div class="mro-node B" data-mro="B">B</div><div class="mro-node C" data-mro="C">C</div></div>
+        <div class="mro-line"></div>
+        <div class="mro-level"><div class="mro-node D" data-mro="D">D</div></div>
+      </div>
+      <div style="text-align:center; margin-top:8px">
+        <button class="btn-mini on" id="mro-run">▶ D().hola() cooperativo</button>
+      </div>
+      <div class="mro-order" id="mro-order">
+        <span>MRO:</span>
+        <b>D</b><b>B</b><b>C</b><b>A</b><b>object</b>
+      </div>
+      <div class="demo-out" id="mro-out" style="margin-top:14px">—</div>
+    </div>
+  </div>
+
+  <div class="card reveal" style="margin-top:18px">
+    <h3>🎯 Comprueba</h3>
+    <div class="quiz" data-answer="1" data-xp="20"
+         data-ok="¡Exacto! Con D(B, C), el MRO es D, B, C, A, object. super() dentro de B llama a C, y C llama a A. La cadena recorre todo el MRO cooperativamente."
+         data-no="El MRO con D(B, C) es D → B → C → A → object. super() en B no va a A directamente: va al SIGUIENTE en el MRO, que es C. Por eso todos colaboran.">
+      <p class="q">En el diamante <code>class D(B, C)</code>, ¿en qué orden se ejecuta <code>D().hola()</code> si todos usan <code>super()</code>?</p>
+      <button class="opt">D → B → A → C</button>
+      <button class="opt">D → B → C → A</button>
+      <button class="opt">D → C → B → A</button>
+      <button class="opt">Solo D</button>
+      <div class="fb"></div>
+    </div>
+  </div>
+</section>
+
+<!-- M7 · POLIMORFISMO Y ABC -->
+<section class="module" id="m7">
+  <div class="mod-head reveal">
+    <div class="mod-num">07</div>
+    <div>
+      <h2>Polimorfismo, duck typing y ABCs</h2>
+      <p class="mod-sub">«Si camina como pato y grazna como pato, es un pato». Y cuándo forzar el contrato.</p>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card reveal">
+      <h3>🦆 Duck typing</h3>
+      <p class="muted" style="margin-bottom:10px">Python no exige herencia común. Si el objeto <b>tiene el método</b>, funciona. El tipo importa menos que la interfaz.</p>
+      <pre class="code">class Pato:
+    def hablar(self): return "cuac"
+
+class Persona:
+    def hablar(self): return "hola"
+
+class Robot:
+    def hablar(self): return "beep"
+
+for x in [Pato(), Persona(), Robot()]:
+    print(x.hablar())
+
+# → cuac
+# → hola
+# → beep</pre>
+    </div>
+    <div class="card reveal">
+      <h3>🔒 ABC: forzar el contrato</h3>
+      <p class="muted" style="margin-bottom:10px">Cuando <b>sí</b> quieres exigir que las subclases implementen ciertos métodos, usas clases abstractas.</p>
+      <pre class="code">from abc import ABC, abstractmethod
+
+class Forma(ABC):
+    @abstractmethod
+    def area(self): ...
+
+class Cuadrado(Forma):
+    def __init__(self, lado):
+        self.lado = lado
+    def area(self):
+        return self.lado ** 2
+
+Forma()          # ❌ TypeError
+Cuadrado(3)      # ✅
+Cuadrado(3).area()  # 9</pre>
+      <div class="demo" style="margin-top:12px">
+        <button class="btn-mini" id="abc-try-forma">▶ Forma()</button>
+        <button class="btn-mini on" id="abc-try-cuad">▶ Cuadrado(3).area()</button>
+        <div class="demo-out" id="abc-out" style="margin-top:10px">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card reveal" style="margin-top:18px">
+    <h3>📊 ¿Cuándo usar cada uno?</h3>
+    <div class="grid-3">
+      <div style="padding:14px; border-radius:12px; background:rgba(251,191,36,.08); border:1px solid rgba(251,191,36,.3)">
+        <b style="color:var(--gold); display:block; margin-bottom:6px">Duck typing</b>
+        <span class="muted" style="font-size:12.5px">Interfaz implícita. Máxima flexibilidad. Ideal para librerías abiertas.</span>
+      </div>
+      <div style="padding:14px; border-radius:12px; background:rgba(168,85,247,.08); border:1px solid rgba(168,85,247,.3)">
+        <b style="color:var(--purple); display:block; margin-bottom:6px">Protocol (typing)</b>
+        <span class="muted" style="font-size:12.5px">Interfaz estructural checada en tiempo estático. Documeta sin forzar herencia.</span>
+      </div>
+      <div style="padding:14px; border-radius:12px; background:rgba(244,63,94,.08); border:1px solid rgba(244,63,94,.3)">
+        <b style="color:var(--rose); display:block; margin-bottom:6px">ABC</b>
+        <span class="muted" style="font-size:12.5px">Contrato explícito. Rompe si la subclase no implementa. Máxima garantía.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card reveal" style="margin-top:18px">
+    <h3>🎯 Comprueba</h3>
+    <div class="quiz" data-answer="1" data-xp="15"
+         data-ok="Correcto. Una ABC con @abstractmethod no se puede instanciar: las subclases DEBEN implementar los métodos marcados como abstractos."
+         data-no="Las clases con @abstractmethod no se pueden instanciar directamente. Sirven para declarar un contrato que las subclases están obligadas a cumplir.">
+      <p class="q">¿Qué ocurre si intentas instanciar una clase que hereda de <code>ABC</code> y tiene un <code>@abstractmethod</code> sin implementar?</p>
+      <button class="opt">Nada, funciona normalmente</button>
+      <button class="opt">Lanza un TypeError</button>
+      <button class="opt">Devuelve None</button>
+      <button class="opt">Solo lanza un warning</button>
+      <div class="fb"></div>
+    </div>
+  </div>
+</section>
+
+<!-- M8 · COMPOSICIÓN -->
+<section class="module" id="m8">
+  <div class="mod-head reveal">
+    <div class="mod-num">08</div>
+    <div>
+      <h2>Composición vs. herencia</h2>
+      <p class="mod-sub">«Is-a» o «has-a». La decisión de diseño más importante de la POO.</p>
+    </div>
+  </div>
+
+  <div class="card reveal">
+    <div class="comp-toggle">
+      <button class="btn-mini" data-comp="her">Herencia (is-a)</button>
+      <button class="btn-mini on" data-comp="comp">Composición (has-a)</button>
+    </div>
+
+    <div class="comp-panel" id="comp-her">
+      <pre class="code"># ❌ "Perro ES-UN animal que tiene patas, pelo y cola"
+class SerConPatas: ...
+class SerConPelo: ...
+class SerConCola: ...
+class SerQueRespira: ...
+
+class Perro(SerConPatas, SerConPelo,
+            SerConCola, SerQueRespira):
+    pass</pre>
+      <div class="demo-out err" style="margin-top:14px">
+        <b>Problemas:</b><br>
+        · Explosión de clases base.<br>
+        · ¿Qué pasa si otro animal tiene las mismas características?<br>
+        · Un perro NO ES «un ser con patas»: <b>tiene</b> patas.<br>
+        · El MRO se vuelve difícil de razonar.
+      </div>
+    </div>
+
+    <div class="comp-panel on" id="comp-comp">
+      <pre class="code"># ✅ "Perro TIENE patas, pelo y cola"
+class Patas:
+    def caminar(self): return "camina en 4 patas"
+
+class Pelo:
+    def tipo(self): return "corto"
+
+class Cola:
+    def mover(self): return "mueve la cola"
+
+class Perro:
+    def __init__(self):
+        self.patas = Patas()
+        self.pelo  = Pelo()
+        self.cola  = Cola()
+
+    def jugar(self):
+        return self.cola.mover()</pre>
+      <div class="demo-out ok" style="margin-top:14px">
+        <b>Ventajas:</b><br>
+        · Cada pieza es reutilizable en otros animales.<br>
+        · Cambiar una pieza no rompe la jerarquía.<br>
+        · La relación se lee en voz alta: «un perro <b>tiene</b> una cola».<br>
+        · Es el enfoque por defecto recomendado.
+      </div>
+    </div>
+  </div>
+
+  <div class="card reveal" style="margin-top:18px">
+    <h3>🧭 Regla práctica</h3>
+    <p class="muted" style="margin-bottom:10px">Si dudas, <b>usa composición</b>. La herencia crea acoplamiento fuerte: un cambio en el padre afecta a todos los hijos. La composición permite cambiar piezas sin tocar el todo.</p>
+    <pre class="code"># La herencia brilla cuando...
+class Animal: ...
+class Perro(Animal): ...        # ✅ Perro ES un Animal
+
+# La composición brilla cuando...
+class Coche:
+    def __init__(self):
+        self.motor = Motor()     # ✅ Coche TIENE un motor
+        self.ruedas = [Rueda() for _ in range(4)]</pre>
+  </div>
+
+  <div class="card reveal" style="margin-top:18px">
+    <h3>🎯 Comprueba</h3>
+    <div class="quiz" data-answer="2" data-xp="20"
+         data-ok="Correcto. La composición gana en flexibilidad y bajo acoplamiento. La herencia solo cuando la relación «es-un» es genuina y estable."
+         data-no="La composición suele ser más flexible y menos acoplada que la herencia. La herencia solo se justifica cuando la relación «es-un» es real, no solo por reutilizar código.">
+      <p class="q">¿Cuándo preferir composición sobre herencia?</p>
+      <button class="opt">Siempre, sin excepciones</button>
+      <button class="opt">Nunca, la herencia es más limpia</button>
+      <button class="opt">Cuando la relación no es «es-un» sino «tiene-un»</button>
+      <button class="opt">Solo si el padre es abstracto</button>
+      <div class="fb"></div>
+    </div>
+  </div>
+</section>
+
+<!-- M9 · DUNDERS -->
+<section class="module" id="m9">
+  <div class="mod-head reveal">
+    <div class="mod-num">09</div>
+    <div>
+      <h2>Dunder methods</h2>
+      <p class="mod-sub">Los métodos especiales que hacen que tus objetos se comporten como tipos nativos.</p>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card reveal">
+      <p class="lead">Cada operador o función de Python tiene un <b>dunder</b> asociado. Al implementarlo, tu objeto responde a <code>print()</code>, <code>+</code>, <code>==</code>, <code>len()</code>, <code>for</code>… como si fuera nativo.</p>
+      <pre class="code">class Vector:
+    def __init__(self, x, y):
+        self.x, self.y = x, y
+
+    def __repr__(self):      # print
+        return f"Vector({self.x}, {self.y})"
+
+    def __eq__(self, o):     # v1 == v2
+        return (self.x, self.y) == (o.x, o.y)
+
+    def __add__(self, o):    # v1 + v2
+        return Vector(self.x + o.x, self.y + o.y)
+
+    def __len__(self):       # len(v)
+        return 2
+
+    def __iter__(self):      # for c in v
+        yield self.x
+        yield self.y</pre>
+    </div>
+    <div class="card reveal">
+      <h3>🧪 Construye el Vector</h3>
+      <p class="muted" style="margin-bottom:10px">Activa dunders y observa qué operaciones funcionan:</p>
+      <div class="dunder-controls">
+        <label class="dunder-cb checked"><input type="checkbox" data-dunder="repr" checked> __repr__</label>
+        <label class="dunder-cb"><input type="checkbox" data-dunder="eq"> __eq__</label>
+        <label class="dunder-cb"><input type="checkbox" data-dunder="add"> __add__</label>
+        <label class="dunder-cb"><input type="checkbox" data-dunder="len"> __len__</label>
+        <label class="dunder-cb"><input type="checkbox" data-dunder="iter"> __iter__</label>
+        <label class="dunder-cb"><input type="checkbox" data-dunder="getitem"> __getitem__</label>
+      </div>
+      <div class="dunder-output" id="dunder-out"></div>
+    </div>
+  </div>
+
+  <div class="card reveal" style="margin-top:18px">
+    <h3>📖 Tabla rápida de dunders</h3>
+    <div style="overflow-x:auto">
+      <table style="width:100%; border-collapse:collapse; font-family:'JetBrains Mono',monospace; font-size:12.5px">
+        <thead>
+          <tr style="text-align:left; color:var(--gold)">
+            <th style="padding:10px 8px; border-bottom:1px solid var(--stroke)">Operación</th>
+            <th style="padding:10px 8px; border-bottom:1px solid var(--stroke)">Dunder</th>
+            <th style="padding:10px 8px; border-bottom:1px solid var(--stroke)">Ejemplo</th>
+          </tr>
+        </thead>
+        <tbody style="color:var(--muted)">
+          <tr><td style="padding:8px">print(v)</td><td><code>__repr__</code></td><td><code>Vector(3, 4)</code></td></tr>
+          <tr><td style="padding:8px">v1 == v2</td><td><code>__eq__</code></td><td><code>True / False</code></td></tr>
+          <tr><td style="padding:8px">v1 + v2</td><td><code>__add__</code></td><td>nuevo Vector</td></tr>
+          <tr><td style="padding:8px">len(v)</td><td><code>__len__</code></td><td>número</td></tr>
+          <tr><td style="padding:8px">for c in v</td><td><code>__iter__</code></td><td>yield por componente</td></tr>
+          <tr><td style="padding:8px">v[0]</td><td><code>__getitem__</code></td><td>componente</td></tr>
+          <tr><td style="padding:8px">hash(v)</td><td><code>__hash__</code></td><td>clave en dict/set</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card reveal" style="margin-top:18px">
+    <h3>🎯 Comprueba</h3>
+    <div class="quiz" data-answer="1" data-xp="15"
+         data-ok="Correcto. __repr__ es la representación «para desarrolladores» que usa print() cuando no hay __str__. Devuelve una cadena que idealmente se pueda evaluar para reconstruir el objeto."
+         data-no="__repr__ es la representación oficial del objeto: la que aparece al imprimir, en el REPL y en los logs. __str__ es la versión «para usuarios» cuando existe.">
+      <p class="q">¿Qué dunder controla lo que aparece al hacer <code>print(obj)</code>?</p>
+      <button class="opt">__print__</button>
+      <button class="opt">__repr__ (o __str__ si existe)</button>
+      <button class="opt">__show__</button>
+      <button class="opt">__display__</button>
+      <div class="fb"></div>
+    </div>
+  </div>
+</section>
+
+<!-- M10 · RETO FINAL -->
+<section class="module" id="m10">
+  <div class="mod-head reveal">
+    <div class="mod-num">10</div>
+    <div>
+      <h2>Reto final</h2>
+      <p class="mod-sub">Antes de responder, marca tu seguridad. Al final comparamos.</p>
+    </div>
+  </div>
+  <div class="card reveal" id="reto-card">
+    <div class="reto-top">
+      <span id="reto-count">Pregunta 1 de 6</span>
+      <div class="reto-bar"><i id="reto-fill"></i></div>
+    </div>
+    <div id="reto-body"></div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  Un objeto es datos con comportamiento. Un buen diseño es saber qué unir y qué separar · <b>Python OOP</b><br>
+  <span style="font-size:12.5px">Vuelve en 2 días y repite el reto. Consolidarás mucho más que leyéndolo una sola vez.</span>
+</footer>
+
+<div id="toast"></div>
+
+<script>
+/* =========================================================
+   Base
+   ========================================================= */
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('pyo_' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('pyo_' + k, JSON.stringify(v)); } catch (e) {} }
+};
+const state = { xp: store.get('xp', 0), done: store.get('done', {}) };
+const save = () => { store.set('xp', state.xp); store.set('done', state.done); };
+
+function renderXP() {
+  const lvl = Math.floor(state.xp / 100) + 1;
+  $('#xp-val').textContent = state.xp;
+  $('#lvl-val').textContent = lvl;
+  $('#xp-fill').style.width = (state.xp % 100) + '%';
+}
+renderXP();
+
+let toastTimer;
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+function addXP(n, reason) {
+  state.xp += n; save(); renderXP();
+  toast('+' + n + ' XP · ' + reason);
+}
+
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+/* =========================================================
+   Barra + rail + reveal
+   ========================================================= */
+const line = $('#progress-line');
+function onScroll() {
+  const h = document.documentElement;
+  line.style.width = ((h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100) + '%';
+  let best = null, bestDist = Infinity;
+  $$('#rail a').forEach(a => {
+    const el = document.querySelector(a.getAttribute('href'));
+    if (!el) return;
+    const d = Math.abs(el.getBoundingClientRect().top - 120);
+    if (d < bestDist) { bestDist = d; best = a; }
+  });
+  $$('#rail a').forEach(a => a.classList.toggle('active', a === best));
+}
+window.addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+}, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+$$('.reveal').forEach(el => io.observe(el));
+
+/* =========================================================
+   Syntax highlight
+   ========================================================= */
+function highlight(src) {
+  const code = esc(src);
+  const re = /(#.*)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')|(@[A-Za-z_]\w*)|\b(class)\s+([A-Za-z_]\w*)|(\.__\w+__)|\b(def|return|if|elif|else|for|while|in|import|from|as|and|or|not|True|False|None|lambda|with|try|except|finally|yield|pass|break|continue|raise|async|await|self|cls)\b|\b(print|len|range|int|str|float|list|dict|sum|max|min|abs|round|sorted|map|filter|type|next|isinstance|super|property|staticmethod|classmethod)\b|\b(\d+(?:\.\d+)?)\b/g;
+  return code.replace(re, (m, com, str, dec, clsKw, clsName, dunder, kw, fn, num) => {
+    if (com) return '<span class="c-com">' + com + '</span>';
+    if (str) return '<span class="c-str">' + str + '</span>';
+    if (dec) return '<span class="c-fn">' + dec + '</span>';
+    if (clsKw) return '<span class="c-kw">' + clsKw + '</span> <span class="c-cls">' + clsName + '</span>';
+    if (dunder) return '<span class="c-fn">' + dunder + '</span>';
+    if (kw === 'self' || kw === 'cls') return '<span class="c-self">' + kw + '</span>';
+    if (kw) return '<span class="c-kw">' + kw + '</span>';
+    if (fn) return '<span class="c-fn">' + fn + '</span>';
+    if (num) return '<span class="c-num">' + num + '</span>';
+    return m;
+  });
+}
+$$('pre.code').forEach(el => { el.innerHTML = highlight(el.textContent); });
+
+/* =========================================================
+   Terminal hero
+   ========================================================= */
+(function typewriter() {
+  const el = $('#term');
+  const steps = [
+    { t: '>>> class Perro:', cls: 'pr' },
+    { t: '...     def __init__(self, nombre):', cls: 'pr' },
+    { t: '...         self.nombre = nombre', cls: 'pr' },
+    { t: '...     def ladrar(self):', cls: 'pr' },
+    { t: '...         return f"{self.nombre} dice ¡Guau!"', cls: 'pr' },
+    { t: '>>> p = Perro("Toby")', cls: 'pr' },
+    { t: '>>> p.ladrar()', cls: 'pr' },
+    { t: "'Toby dice ¡Guau!'", cls: 'out' },
+    { t: '>>> ', cls: 'pr' }
+  ];
+  let i = 0;
+  function next() {
+    if (i >= steps.length) { el.innerHTML += '<span class="cursor"></span>'; return; }
+    const step = steps[i++];
+    const div = document.createElement('div');
+    div.className = step.cls;
+    el.appendChild(div);
+    let j = 0;
+    const timer = setInterval(() => {
+      div.textContent = step.t.slice(0, ++j);
+      if (j >= step.t.length) { clearInterval(timer); setTimeout(next, 280); }
+    }, 26);
+  }
+  next();
+})();
+
+/* =========================================================
+   Quizzes
+   ========================================================= */
+$$('.quiz').forEach((quiz, qi) => {
+  const opts = $$('.opt', quiz);
+  const fb = $('.fb', quiz);
+  const ans = +quiz.dataset.answer;
+  const key = 'quiz-' + qi;
+  const xp = +(quiz.dataset.xp || 10);
+  opts.forEach((btn, i) => {
+    btn.addEventListener('click', () => {
+      if (quiz.dataset.locked === '1') return;
+      quiz.dataset.locked = '1';
+      const ok = i === ans;
+      opts.forEach((b, j) => {
+        b.disabled = true;
+        if (j === ans) b.classList.add('ok');
+        else if (j === i) b.classList.add('no');
+      });
+      fb.className = 'fb show ' + (ok ? 'good' : 'bad');
+      fb.innerHTML = (ok ? '✅ ' : '💡 ') + (ok ? quiz.dataset.ok : quiz.dataset.no);
+      if (ok && !state.done[key]) { state.done[key] = 1; addXP(xp, 'acierto'); save(); }
+      const retry = document.createElement('button');
+      retry.className = 'retry';
+      retry.textContent = 'Intentar de nuevo';
+      retry.onclick = () => {
+        quiz.dataset.locked = '';
+        opts.forEach(b => { b.disabled = false; b.classList.remove('ok', 'no'); });
+        fb.className = 'fb'; fb.innerHTML = ''; retry.remove();
+      };
+      fb.appendChild(document.createElement('br'));
+      fb.appendChild(retry);
+    });
+  });
+});
+
+/* =========================================================
+   M1: Instance builder
+   ========================================================= */
+(function instanceBuilder() {
+  const grid = $('#inst-grid');
+  let count = 0;
+
+  function makeCard(nombre, saldo) {
+    const card = document.createElement('div');
+    card.className = 'inst-card';
+    card.innerHTML = `
+      <span class="tag">c${count}</span>
+      <div class="name">${esc(nombre)}</div>
+      <div class="props">
+        <div>titular: <b>${esc(nombre)}</b></div>
+        <div>saldo:   <b>${saldo}</b></div>
+      </div>
+      <div style="margin-top:10px;display:flex;gap:6px;justify-content:center">
+        <button class="btn-mini" data-dep="+10">+10</button>
+        <button class="btn-mini" data-dep="-10">-10</button>
+      </div>
+    `;
+    card.querySelectorAll('[data-dep]').forEach(b => {
+      b.addEventListener('click', () => {
+        const delta = parseInt(b.dataset.dep, 10);
+        const saldoEl = card.querySelector('.props b:last-of-type');
+        const nuevo = parseInt(saldoEl.textContent, 10) + delta;
+        saldoEl.textContent = nuevo;
+      });
+    });
+    grid.appendChild(card);
+  }
+
+  $('#inst-create').addEventListener('click', () => {
+    const nombre = $('#inst-name').value.trim() || 'Anónimo';
+    const saldo = parseInt($('#inst-saldo').value, 10) || 0;
+    count++;
+    makeCard(nombre, saldo);
+    if (count === 1) addXP(10, 'primera instancia');
+  });
+
+  $('#inst-reset').addEventListener('click', () => {
+    grid.innerHTML = '';
+    count = 0;
+  });
+
+  // Arranque
+  count++; makeCard('Ana', 100);
+  count++; makeCard('Luis', 50);
+})();
+
+/* =========================================================
+   M2: Class vs instance attributes
+   ========================================================= */
+(function attrsDemo() {
+  const classVal = $('#attr-class-val');
+  const instsEl = $('#attr-insts');
+  const out = $('#attr-out');
+
+  let classTotal = 0;
+  const insts = [{ id: 'c1', shadow: null }, { id: 'c2', shadow: null }, { id: 'c3', shadow: null }];
+
+  function render() {
+    classVal.textContent = classTotal;
+    instsEl.innerHTML = insts.map(i => {
+      const hasShadow = i.shadow !== null;
+      const val = hasShadow ? i.shadow : classTotal;
+      return `
+        <div class="attr-inst">
+          <h5>${i.id}</h5>
+          <div class="vals">
+            <div>total = <b class="${hasShadow ? 'shadow' : 'inherited'}" style="color:${hasShadow ? 'var(--rose)' : 'var(--gold)'};font-weight:700">${val}</b></div>
+            <div style="font-size:11px;color:var(--muted)">${hasShadow ? 'propio (sombrea)' : 'heredado de clase'}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function reset() {
+    classTotal = 0;
+    insts.forEach(i => i.shadow = null);
+    out.className = 'demo-out info';
+    out.textContent = 'Estado inicial. Todo apunta al atributo de clase.';
+    render();
+  }
+
+  document.querySelectorAll('[data-attr]').forEach(b => {
+    b.addEventListener('click', () => {
+      const a = b.dataset.attr;
+      if (a === 'class-add') {
+        classTotal += 5;
+        out.className = 'demo-out ok';
+        out.textContent = 'Contador.total = ' + classTotal + '. Las instancias sin sombra leen este valor. c1 con sombra NO cambia.';
+      } else if (a === 'inst-add') {
+        const c1 = insts[0];
+        const current = c1.shadow !== null ? c1.shadow : classTotal;
+        c1.shadow = current + 5;
+        out.className = 'demo-out ok';
+        out.textContent = 'c1.total = ' + c1.shadow + ' (creado en la instancia). Ahora c1 tiene su propio total y ya no sigue a la clase.';
+      } else if (a === 'inst-del') {
+        insts[0].shadow = null;
+        out.className = 'demo-out info';
+        out.textContent = 'del c1.total: se elimina la sombra. c1 vuelve a leer el atributo de clase: ' + classTotal + '.';
+      } else if (a === 'reset') {
+        reset();
+        return;
+      }
+      render();
+    });
+  });
+
+  render();
+})();
+
+/* =========================================================
+   M3: Method types
+   ========================================================= */
+$$('.mt-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    $$('.mt-tab').forEach(t => t.classList.remove('on'));
+    $$('.mt-panel').forEach(p => p.classList.remove('on'));
+    tab.classList.add('on');
+    $('#mt-' + tab.dataset.mt).classList.add('on');
+  });
+});
+
+/* =========================================================
+   M4: Encapsulation
+   ========================================================= */
+(function encDemo() {
+  const out = $('#enc-out');
+  const responses = {
+    publico: { cls: 'ok', text: '✅ Funciona. c.publico → "todos". Sin restricción.' },
+    protegido: { cls: 'ok', text: '✅ Funciona. c._protegido → "convención". El guion bajo es solo un aviso: «esto es interno, no lo toques desde fuera».' },
+    privado: { cls: 'err', text: '❌ AttributeError: \'Cuenta\' object has no attribute \'__privado\'. Python lo renombró dentro de la clase.' },
+    mangled: { cls: 'warn', text: '⚠️ Funciona, pero es incómodo. c._Cuenta__privado → "name mangling". Puedes acceder, pero estás yendo contra el diseño.' }
+  };
+  $$('[data-enc]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      $$('[data-enc]').forEach(b => { b.classList.remove('ok', 'err', 'warn'); });
+      const r = responses[btn.dataset.enc];
+      btn.classList.add(r.cls);
+      out.className = 'demo-out ' + (r.cls === 'ok' ? 'ok' : r.cls === 'err' ? 'err' : '');
+      out.textContent = r.text;
+    });
+  });
+})();
+
+/* =========================================================
+   M5: Inheritance chain
+   ========================================================= */
+(function chainDemo() {
+  const nodes = $$('#chain-vis .chain-node');
+  const out = $('#chain-out');
+  let running = false;
+
+  $('#chain-run').addEventListener('click', () => {
+    if (running) return;
+    running = true;
+    nodes.forEach(n => n.className = 'chain-node');
+    out.textContent = '—';
+    let i = 0;
+    const acc = [];
+
+    const step = () => {
+      if (i >= nodes.length) {
+        out.textContent = '>>> "' + acc.reverse().join(' ') + '"';
+        running = false;
+        return;
+      }
+      nodes[i].classList.add(i === nodes.length - 1 ? 'done' : 'active');
+      if (i > 0) nodes[i - 1].classList.remove('active');
+      if (i > 0) nodes[i - 1].classList.add('done');
+      const labels = {
+        0: 'Puppy.speak() llama a super()',
+        1: 'Dog.speak() llama a super()',
+        2: 'Animal.speak() devuelve "..."'
+      };
+      out.textContent = labels[i];
+      acc.push(i === 2 ? '...' : i === 1 ? '¡Guau!' : '(en pequeño)');
+      i++;
+      setTimeout(step, 700);
+    };
+    step();
+  });
+})();
+
+/* =========================================================
+   M6: MRO
+   ========================================================= */
+(function mroDemo() {
+  const nodes = $$('#mro-diagram .mro-node') || $$('.mro-node');
+  const out = $('#mro-out');
+  let running = false;
+
+  $('#mro-run').addEventListener('click', () => {
+    if (running) return;
+    running = true;
+    nodes.forEach(n => n.classList.remove('active'));
+
+    const order = ['D', 'B', 'C', 'A'];
+    const results = {
+      D: 'D.hola() → super() va a B',
+      B: 'B.hola() → super() va a C (¡no a A!)',
+      C: 'C.hola() → super() va a A',
+      A: 'A.hola() → devuelve ["A"] (fin de la cadena)'
+    };
+    let i = 0;
+    const acc = [];
+
+    const step = () => {
+      if (i >= order.length) {
+        out.textContent = '>>> ' + JSON.stringify(acc);
+        running = false;
+        return;
+      }
+      const cls = order[i];
+      const node = document.querySelector('.mro-node[data-mro="' + cls + '"]');
+      if (node) node.classList.add('active');
+      out.textContent = results[cls];
+      acc.push(cls);
+      i++;
+      setTimeout(step, 700);
+    };
+    step();
+  });
+})();
+
+/* =========================================================
+   M7: ABC demo
+   ========================================================= */
+(function abcDemo() {
+  const out = $('#abc-out');
+  $('#abc-try-forma').addEventListener('click', () => {
+    out.className = 'demo-out err';
+    out.textContent = '>>> Forma()\nTypeError: Can\'t instantiate abstract class Forma with abstract method area';
+  });
+  $('#abc-try-cuad').addEventListener('click', () => {
+    out.className = 'demo-out ok';
+    out.textContent = '>>> Cuadrado(3).area()\n9\n\nCuadrado implementó area(), así que sí se puede instanciar.';
+  });
+})();
+
+/* =========================================================
+   M8: Composition toggle
+   ========================================================= */
+$$('[data-comp]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    $$('[data-comp]').forEach(b => b.classList.remove('on'));
+    $$('.comp-panel').forEach(p => p.classList.remove('on'));
+    btn.classList.add('on');
+    const key = btn.dataset.comp;
+    const panel = document.getElementById('comp-' + key);
+    if (panel) panel.classList.add('on');
+  });
+});
+
+/* =========================================================
+   M9: Dunder builder
+   ========================================================= */
+(function dunderDemo() {
+  const flags = { repr: true, eq: false, add: false, len: false, iter: false, getitem: false };
+  const out = $('#dunder-out');
+
+  function render() {
+    const lines = [];
+    lines.push('>>> v = Vector(3, 4)');
+    lines.push('>>> w = Vector(3, 4)');
+    lines.push('');
+
+    // print
+    lines.push('>>> print(v)');
+    if (flags.repr) lines.push('Vector(3, 4)');
+    else lines.push('<__main__.Vector object at 0x7f...>');
+    lines.push('');
+
+    // eq
+    lines.push('>>> v == w');
+    if (flags.eq) lines.push('True');
+    else lines.push('False   # sin __eq__, == compara identidad');
+    lines.push('');
+
+    // add
+    lines.push('>>> v + w');
+    if (flags.add) lines.push('Vector(6, 8)');
+    else lines.push("TypeError: unsupported operand type(s) for +: 'Vector' and 'Vector'");
+    lines.push('');
+
+    // len
+    lines.push('>>> len(v)');
+    if (flags.len) lines.push('2');
+    else lines.push("TypeError: object of type 'Vector' has no len()");
+    lines.push('');
+
+    // iter
+    lines.push('>>> list(v)');
+    if (flags.iter) lines.push('[3, 4]');
+    else lines.push("TypeError: 'Vector' object is not iterable");
+    lines.push('');
+
+    // getitem
+    lines.push('>>> v[0]');
+    if (flags.getitem) lines.push('3');
+    else lines.push("TypeError: 'Vector' object is not subscriptable");
+
+    out.innerHTML = lines.map(l => {
+      if (l.startsWith('>>> ')) return '<span style="color:#22d3ee">' + esc(l) + '</span>';
+      if (l.includes('TypeError')) return '<span style="color:#f87171">' + esc(l) + '</span>';
+      if (l.startsWith('Vector') || l === 'True' || l === 'False' || l === '2' || l === '[3, 4]' || l === '3') return '<span style="color:var(--gold)">' + esc(l) + '</span>';
+      return esc(l);
+    }).join('\n');
+  }
+
+  $$('[data-dunder]').forEach(cb => {
+    cb.addEventListener('change', () => {
+      flags[cb.dataset.dunder] = cb.checked;
+      cb.parentElement.classList.toggle('checked', cb.checked);
+      render();
+    });
+  });
+  render();
+})();
+
+/* =========================================================
+   Notas
+   ========================================================= */
+$$('[data-save]').forEach(ta => {
+  const k = 'note-' + ta.dataset.save;
+  const v = store.get(k, '');
+  if (v) ta.value = v;
+  const badge = ta.parentElement.querySelector('.saved');
+  if (v && v.trim().length > 15 && badge) badge.textContent = ' · ✓ guardado';
+
+  ta.addEventListener('input', () => {
+    store.set(k, ta.value);
+    if (ta.value.trim().length > 15 && !state.done['note-' + ta.dataset.save]) {
+      state.done['note-' + ta.dataset.save] = 1;
+      save();
+      addXP(15, 'explicación escrita');
+      if (badge) badge.textContent = ' · ✓ guardado';
+    }
+  });
+});
+
+/* =========================================================
+   Reto final
+   ========================================================= */
+(function retoFinal() {
+  const preguntas = [
+    {
+      q: '¿Qué representa <code>self</code> en un método de instancia?',
+      o: ['La clase', 'La instancia concreta', 'El módulo', 'Un global'],
+      a: 1,
+      e: 'self es la instancia sobre la que se llama el método. Python lo pasa automáticamente como primer argumento.'
+    },
+    {
+      q: 'Tienes <code>Contador.total = 10</code> y luego <code>c1.total = 5</code>. ¿Qué ve <code>c2</code>?',
+      o: ['5', '10', 'TypeError', 'Depende de si c2 tiene __slots__'],
+      a: 1,
+      e: 'c1 creó un atributo propio (sombra). c2 sigue leyendo el atributo de clase, que vale 10.'
+    },
+    {
+      q: '¿Qué hace <code>@classmethod</code>?',
+      o: ['Bloquea la herencia', 'Recibe la clase y permite crear instancias alternativas', 'Convierte el método en estático', 'Imprime la clase'],
+      a: 1,
+      e: '@classmethod recibe la clase (cls) como primer argumento. Es el patrón de dict.fromkeys() o datetime.fromtimestamp().'
+    },
+    {
+      q: '¿Qué hace <code>__privado</code> en una clase?',
+      o: ['Lo bloquea completamente', 'Lo renombra a <code>_Clase__privado</code>', 'Lo hace público', 'Lanza error en runtime'],
+      a: 1,
+      e: 'Name mangling: Python lo renombra dentro de la clase. Puedes acceder por el nombre modificado, pero no deberías.'
+    },
+    {
+      q: 'En el diamante <code>D(B, C)</code> con todos usando <code>super()</code>, ¿qué orden recorre la llamada?',
+      o: ['D → B → A → C', 'D → B → C → A', 'D → C → B → A', 'Solo D'],
+      a: 1,
+      e: 'El MRO es D, B, C, A, object. super() en B va al SIGUIENTE en el MRO, que es C, no A.'
+    },
+    {
+      q: '¿Qué dunder controla <code>len(obj)</code>?',
+      o: ['__size__', '__length__', '__len__', '__count__'],
+      a: 2,
+      e: '__len__ devuelve un entero. Si no está, len() lanza TypeError. Es el mismo patrón para __getitem__, __iter__, etc.'
+    }
+  ];
+
+  const confLabels = [
+    { v: 3, t: '😎 Seguro/a' },
+    { v: 2, t: '🤔 Dudo' },
+    { v: 1, t: '🌫️ No lo sé' }
+  ];
+
+  const body = $('#reto-body');
+  const countEl = $('#reto-count');
+  const fillEl = $('#reto-fill');
+  let idx = 0, conf = null;
+  const respuestas = [];
+
+  function render() {
+    if (idx >= preguntas.length) return renderResumen();
+    const p = preguntas[idx];
+    conf = null;
+    countEl.textContent = 'Pregunta ' + (idx + 1) + ' de ' + preguntas.length;
+    fillEl.style.width = (idx / preguntas.length * 100) + '%';
+
+    body.innerHTML =
+      '<p class="reto-q">' + p.q + '</p>' +
+      '<div class="muted" style="font-size:13px;margin-bottom:8px">Antes de responder: ¿cuánta seguridad tienes?</div>' +
+      '<div class="conf">' + confLabels.map(c => '<button data-conf="' + c.v + '">' + c.t + '</button>').join('') + '</div>' +
+      '<div class="opts-reto"></div>' +
+      '<div class="fb" id="reto-fb"></div>';
+
+    const optsWrap = $('.opts-reto', body);
+    p.o.forEach((txt, i) => {
+      const b = document.createElement('button');
+      b.className = 'opt';
+      b.textContent = txt;
+      b.disabled = true;
+      b.addEventListener('click', () => responder(i, p, optsWrap));
+      optsWrap.appendChild(b);
+    });
+
+    $$('[data-conf]', body).forEach(btn => {
+      btn.addEventListener('click', () => {
+        $$('[data-conf]', body).forEach(x => x.classList.remove('sel'));
+        btn.classList.add('sel');
+        conf = +btn.dataset.conf;
+        $$('.opt', optsWrap).forEach(o => o.disabled = false);
+      });
+    });
+  }
+
+  function responder(i, p, wrap) {
+    if (wrap.dataset.locked) return;
+    wrap.dataset.locked = '1';
+    const ok = i === p.a;
+    $$('.opt', wrap).forEach((b, j) => {
+      b.disabled = true;
+      if (j === p.a) b.classList.add('ok');
+      else if (j === i) b.classList.add('no');
+    });
+    const fb = $('#reto-fb', body);
+    fb.className = 'fb show ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = (ok ? '✅ ' : '💡 ') + p.e;
+    respuestas.push({ ok, conf: conf || 2 });
+    if (ok) addXP(15, 'reto superado');
+
+    const next = document.createElement('button');
+    next.className = 'btn btn-primary';
+    next.style.marginTop = '16px';
+    next.textContent = (idx === preguntas.length - 1) ? 'Ver resultados →' : 'Siguiente →';
+    next.onclick = () => { idx++; render(); };
+    fb.appendChild(next);
+  }
+
+  function renderResumen() {
+    fillEl.style.width = '100%';
+    countEl.textContent = 'Completado';
+    const aciertos = respuestas.filter(r => r.ok).length;
+    const total = respuestas.length;
+    const pct = Math.round(aciertos / total * 100);
+    const sobreconf = respuestas.filter(r => r.conf === 3 && !r.ok).length;
+    const infraconf = respuestas.filter(r => r.conf === 1 && r.ok).length;
+
+    let calib;
+    if (sobreconf >= 2) calib = 'Marcaste «seguro» en varias que fallaste. En POO los conceptos parecen obvios hasta que los pruebas con código real: vuelve a esos módulos y escribe ejemplos a mano.';
+    else if (infraconf >= 2) calib = 'Sabías más de lo que creías: varias respuestas correctas las marcaste con dudas. Confía en tu criterio, pero sigue comprobando con la máquina.';
+    else calib = 'Tu percepción de lo que sabes está bien alineada con lo que dominas. En POO, esa calibración vale tanto como acertar.';
+
+    let nivel;
+    if (pct >= 85) nivel = 'Dominio sólido. Diseña tu propio sistema con clases, herencia y composición, y verifica que el MRO hace lo que esperas.';
+    else if (pct >= 60) nivel = 'Buena base. Vuelve a los módulos de los fallos y repite el reto en 2 días.';
+    else nivel = 'Estás construyendo el modelo mental. Repasa los módulos 1 a 5 con calma, prueba cada demo y vuelve.';
+
+    body.innerHTML =
+      '<div class="resultado"><div class="big">' + pct + '%</div>' +
+      '<p class="muted" style="margin-top:6px">' + aciertos + ' de ' + total + ' correctas</p></div>' +
+      '<div class="demo-out" style="margin-top:20px;white-space:normal">' + calib + '</div>' +
+      '<p class="muted" style="margin-top:18px">' + nivel + '</p>' +
+      '<div style="margin-top:22px;display:flex;gap:10px;flex-wrap:wrap">' +
+        '<button class="btn btn-primary" id="reto-again">↺ Repetir el reto</button>' +
+        '<a class="btn" href="#m1">Repasar desde el principio</a>' +
+      '</div>';
+
+    $('#reto-again').onclick = () => {
+      idx = 0; respuestas.length = 0; render();
+    };
+  }
+
+  render();
+})();
+
+/* =========================================================
+   Refuerzo final
+   ========================================================= */
+window.addEventListener('scroll', function once() {
+  if (window.scrollY + window.innerHeight > document.body.scrollHeight - 60) {
+    if (!state.done['final-visit']) {
+      state.done['final-visit'] = 1;
+      save();
+      addXP(5, 'ruta completada');
+    }
+    window.removeEventListener('scroll', once);
+  }
+}, { passive: true });
+</script>
+</body>
+</html>
